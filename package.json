@@ -16,6 +16,7 @@
     "check:isolation": "tsx scripts/check-isolation.ts",
     "check:economy": "tsx scripts/check-economy.ts",
     "check:layout": "tsx scripts/check-kid-layout.ts",
+    "check:insights": "tsx scripts/check-insights.ts",
     "db:seed-pokedex": "tsx scripts/seed-pokedex.ts"
   },
   "dependencies": {
