@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { CaughtStatus } from "@/generated/prisma/client";
+import { RecentEncounters } from "@/components/RecentEncounters";
 import { getActiveChild } from "@/lib/child";
-import { todayAsUtcDate } from "@/lib/date";
 import { prisma } from "@/lib/db";
 import { ensureBallTypes } from "@/lib/bootstrap";
 import { economyRate, pokedexMilestoneBonus, pokedexMilestoneStep } from "@/lib/economy";
+import { getRecentEncounters } from "@/lib/encounterHistory";
 import { levelProgress, totalEarned } from "@/lib/level";
 import {
   masteryGoal,
@@ -34,7 +35,7 @@ export default async function BallsAdminPage() {
   const milestoneBonus = pokedexMilestoneBonus(rate, child.pokedexMilestoneBonus);
   const milestoneStep = pokedexMilestoneStep(child.pokedexMilestoneStep);
 
-  const [balls, counts, speciesCount, caught, earned, todaysEncounters] = await Promise.all([
+  const [balls, counts, speciesCount, caught, earned, recent] = await Promise.all([
     prisma.ballType.findMany({ where: { childId: child.id } }),
     prisma.caught.groupBy({
       by: ["ballTypeId"],
@@ -47,10 +48,7 @@ export default async function BallsAdminPage() {
       orderBy: { caughtAt: "desc" },
     }),
     totalEarned(child.id),
-    prisma.dailyEncounter.findMany({
-      where: { childId: child.id, date: todayAsUtcDate() },
-      orderBy: { slot: "asc" },
-    }),
+    getRecentEncounters(child.id, 3),
   ]);
 
   const owned = caught.filter((c) => c.status === CaughtStatus.OWNED);
@@ -122,19 +120,11 @@ export default async function BallsAdminPage() {
               只要打卡到 Lv.15。
             </p>
           )}
-          <p>
-            今天遇到：
-            {todaysEncounters.length === 0
-              ? "还没打开过图鉴"
-              : todaysEncounters
-                  .map(
-                    (e) =>
-                      `${e.nameZh}（${RARITY_LABELS[e.rarity]}${e.isShiny ? "·闪光" : ""}，${
-                        e.status === "CAUGHT" ? "抓到了" : e.status === "FLED" ? "跑掉了" : "还能抓"
-                      }）`
-                  )
-                  .join("、")}
-          </p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-slate-500">最近 3 天遇到的</p>
+          <RecentEncounters days={recent} />
         </div>
 
         {/* 最近抓到的几只。家长看这个不是为了统计，是为了能接上孩子的话 */}

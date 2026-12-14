@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/admin/adhoc", label: "临时任务" },
   { href: "/admin/history", label: "打卡记录" },
   { href: "/admin/points", label: "阳光记录" },
+  { href: "/admin/stats", label: "数据明细" },
   { href: "/admin/rewards", label: "礼物商店" },
   { href: "/admin/redemptions", label: "兑换记录" },
   { href: "/admin/children", label: "孩子档案" },
